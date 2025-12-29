@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年2月日历</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/faf7b7ed85ad475bbc5d7babab4a0001.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251229165555483B1B99A6C5C181E480&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1767603356&x-signature=veNMtSVZkUcG9Vu217JkbBNXpRc%3D');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 20px;
+            background-color: #1a1a2e;
+            position: relative;
+        }
+        
+        /* 遮挡水印 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            right: 45px;
+            width: 100px;
+            height: 25px;
+            background-color: #1a1a2e;
+            z-index: 1;
+            border-radius: 5px;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: 45px;
+            right: 45px;
+            width: 160px;
+            height: 18px;
+            background-color: #1a1a2e;
+            z-index: 1;
+            border-radius: 3px;
+        }
+        
+        .calendar-container {
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%, rgba(200, 200, 200, 0.5) 100%);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+            margin-bottom: 50px;
+        }
+        
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .day:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .day-number {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .event-indicator {
+            width: 5px;
+            height: 5px;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            margin: 1px auto;
+        }
+        
+        .other-month {
+            opacity: 0.3;
+        }
+        
+        .current-day {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .current-day .day-number {
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .event-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .event-form input,
+        .event-form textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .event-form input:focus,
+        .event-form textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .event-form button {
+            padding: 12px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .event-form button:hover {
+            background-color: #2563eb;
+        }
+        
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .event-item {
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .event-item h4 {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .event-item p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .event-actions button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .edit-btn {
+            background-color: #f59e0b;
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #d97706;
+        }
+        
+        .delete-btn {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #dc2626;
+        }
+        
+        @media (max-width: 640px) {
+            .calendar-container {
+                padding: 20px;
+            }
+            
+            .calendar-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .day {
+                padding: 8px;
+            }
+            
+            .day-number {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <h1>2026年2月</h1>
+        </div>
+        
+        <div class="weekdays">
+            <div class="weekday">日</div>
+            <div class="weekday">一</div>
+            <div class="weekday">二</div>
+            <div class="weekday">三</div>
+            <div class="weekday">四</div>
+            <div class="weekday">五</div>
+            <div class="weekday">六</div>
+        </div>
+        
+        <div class="days" id="days">
+            <!-- 日历天数将通过JavaScript动态生成 -->
+        </div>
+    </div>
+    
+    <!-- 添加/编辑事件的模态框 -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加事件</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            
+            <form class="event-form" id="eventForm">
+                <input type="text" id="eventTitle" placeholder="事件标题" required>
+                <textarea id="eventDescription" placeholder="事件描述" rows="3"></textarea>
+                <input type="time" id="eventTime" placeholder="事件时间">
+                <button type="submit">保存事件</button>
+            </form>
+            
+            <div class="events-list" id="eventsList">
+                <!-- 事件列表将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化日历
+        document.addEventListener('DOMContentLoaded', function() {
+            const daysContainer = document.getElementById('days');
+            const eventModal = document.getElementById('eventModal');
+            const closeModal = document.getElementById('closeModal');
+            const eventForm = document.getElementById('eventForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const eventsList = document.getElementById('eventsList');
+            
+            // 获取2026年2月的天数
+            const year = 2026;
+            const month = 1; // 月份从0开始，所以2月是1
+            const firstDay = new Date(year, month, 1).getDay(); // 2月1日是星期几
+            const daysInMonth = new Date(year, month + 1, 0).getDate(); // 2月的天数
+            const daysInPrevMonth = new Date(year, month, 0).getDate(); // 1月的天数
+            
+            // 获取当前日期
+            const currentDate = new Date();
+            const isCurrentMonth = currentDate.getFullYear() === year && currentDate.getMonth() === month;
+            const currentDay = isCurrentMonth ? currentDate.getDate() : -1;
+            
+            // 从本地存储加载事件
+            let events = JSON.parse(localStorage.getItem('calendarEvents')) || {};
+            
+            // 渲染日历
+            function renderCalendar() {
+                daysContainer.innerHTML = '';
+                
+                // 添加上个月的天数
+                for (let i = firstDay - 1; i >= 0; i--) {
+                    const day = daysInPrevMonth - i;
+                    const dayElement = createDayElement(day, true);
+                    daysContainer.appendChild(dayElement);
+                }
+                
+                // 添加当前月的天数
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dayElement = createDayElement(i, false);
+                    if (i === currentDay) {
+                        dayElement.classList.add('current-day');
+                    }
+                    daysContainer.appendChild(dayElement);
+                }
+                
+                // 添加下个月的天数以填满网格
+                const totalCells = 42; // 6行7列
+                const cellsFilled = firstDay + daysInMonth;
+                for (let i = 1; i <= totalCells - cellsFilled; i++) {
+                    const dayElement = createDayElement(i, true);
+                    daysContainer.appendChild(dayElement);
+                }
+            }
+            
+            // 创建天数元素
+            function createDayElement(day, isOtherMonth) {
+                const dayElement = document.createElement('div');
+                dayElement.classList.add('day');
+                if (isOtherMonth) {
+                    dayElement.classList.add('other-month');
+                }
+                
+                const dayNumber = document.createElement('span');
+                dayNumber.classList.add('day-number');
+                dayNumber.textContent = day;
+                dayElement.appendChild(dayNumber);
+                
+                // 如果不是其他月份，添加事件指示器
+                if (!isOtherMonth) {
+                    const dateKey = `${year}-${month + 1}-${day}`;
+                    if (events[dateKey] && events[dateKey].length > 0) {
+                        events[dateKey].forEach(() => {
+                            const indicator = document.createElement('div');
+                            indicator.classList.add('event-indicator');
+                            dayElement.appendChild(indicator);
+                        });
+                    }
+                }
+                
+                // 添加点击事件
+                dayElement.addEventListener('click', () => {
+                    if (!isOtherMonth) {
+                        openEventModal(day);
+                    }
+                });
+                
+                return dayElement;
+            }
+            
+            // 打开事件模态框
+            function openEventModal(day) {
+                const dateKey = `${year}-${month + 1}-${day}`;
+                modalTitle.textContent = `${year}年${month + 1}月${day}日`;
+                
+                // 清空表单
+                document.getElementById('eventTitle').value = '';
+                document.getElementById('eventDescription').value = '';
+                document.getElementById('eventTime').value = '';
+                
+                // 显示现有事件
+                renderEventsList(dateKey);
+                
+                // 存储当前选择的日期
+                eventForm.dataset.date = dateKey;
+                
+                // 显示模态框
+                eventModal.style.display = 'flex';
+            }
+            
+            // 渲染事件列表
+            function renderEventsList(dateKey) {
+                eventsList.innerHTML = '';
+                
+                if (events[dateKey] && events[dateKey].length > 0) {
+                    events[dateKey].forEach((event, index) => {
+                        const eventElement = document.createElement('div');
+                        eventElement.classList.add('event-item');
+                        
+                        eventElement.innerHTML = `
+                            <h4>${event.title}</h4>
+                            ${event.time ? `<p><i data-lucide="clock"></i> ${event.time}</p>` : ''}
+                            ${event.description ? `<p>${event.description}</p>` : ''}
+                            <div class="event-actions">
+                                <button class="edit-btn" data-date="${dateKey}" data-index="${index}">编辑</button>
+                                <button class="delete-btn" data-date="${dateKey}" data-index="${index}">删除</button>
+                            </div>
+                        `;
+                        
+                        eventsList.appendChild(eventElement);
+                    });
+                    
+                    // 重新渲染Lucide图标
+                    lucide.createIcons();
+                    
+                    // 添加编辑和删除按钮的事件监听器
+                    document.querySelectorAll('.edit-btn').forEach(btn => {
+                        btn.addEventListener('click', handleEditEvent);
+                    });
+                    
+                    document.querySelectorAll('.delete-btn').forEach(btn => {
+                        btn.addEventListener('click', handleDeleteEvent);
+                    });
+                } else {
+                    eventsList.innerHTML = '<p>暂无事件</p>';
+                }
+            }
+            
+            // 处理添加/编辑事件
+            eventForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const dateKey = this.dataset.date;
+                const title = document.getElementById('eventTitle').value;
+                const description = document.getElementById('eventDescription').value;
+                const time = document.getElementById('eventTime').value;
+                
+                // 如果是编辑模式，获取索引
+                const editIndex = this.dataset.editIndex;
+                
+                // 确保该日期的事件数组存在
+                if (!events[dateKey]) {
+                    events[dateKey] = [];
+                }
+                
+                const event = { title, description, time };
+                
+                if (editIndex !== undefined) {
+                    // 编辑现有事件
+                    events[dateKey][editIndex] = event;
+                    delete this.dataset.editIndex;
+                } else {
+                    // 添加新事件
+                    events[dateKey].push(event);
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('calendarEvents', JSON.stringify(events));
+                
+                // 重新渲染事件列表和日历
+                renderEventsList(dateKey);
+                renderCalendar();
+                
+                // 清空表单
+                eventForm.reset();
+            });
+            
+            // 处理编辑事件
+            function handleEditEvent(e) {
+                const dateKey = e.target.dataset.date;
+                const index = parseInt(e.target.dataset.index);
+                const event = events[dateKey][index];
+                
+                // 填充表单
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDescription').value = event.description;
+                document.getElementById('eventTime').value = event.time || '';
+                
+                // 设置编辑模式
+                eventForm.dataset.editIndex = index;
+                
+                // 滚动到表单
+                document.getElementById('eventTitle').focus();
+            }
+            
+            // 处理删除事件
+            function handleDeleteEvent(e) {
+                const dateKey = e.target.dataset.date;
+                const index = parseInt(e.target.dataset.index);
+                
+                // 删除事件
+                events[dateKey].splice(index, 1);
+                
+                // 如果没有更多事件，删除该日期的键
+                if (events[dateKey].length === 0) {
+                    delete events[dateKey];
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('calendarEvents', JSON.stringify(events));
+                
+                // 重新渲染事件列表和日历
+                renderEventsList(dateKey);
+                renderCalendar();
+            }
+            
+            // 关闭模态框
+            closeModal.addEventListener('click', () => {
+                eventModal.style.display = 'none';
+                delete eventForm.dataset.editIndex;
+            });
+            
+            // 点击模态框外部关闭
+            eventModal.addEventListener('click', (e) => {
+                if (e.target === eventModal) {
+                    eventModal.style.display = 'none';
+                    delete eventForm.dataset.editIndex;
+                }
+            });
+            
+            // 初始化渲染
+            renderCalendar();
+            
+            // 初始化Lucide图标
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
